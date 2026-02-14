@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Spending Limit Calculator | The Money Guy</title>
+    <meta name="description" content="Calculate your daily spending limit in seconds. See exactly how much you can spend each day based on your income and expenses.">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-logo,
+        .nav-link {
+            color: white;
+        }
+
+        .nav-link:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .nav-link::after {
+            background: white;
+        }
+
+        .nav-cta {
+            background: white;
+            color: var(--gradient-start);
+        }
+
+        .calc-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .calc-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+            max-width: 600px;
+            width: 100%;
+            padding: 50px 40px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .calc-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .calc-header h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--text);
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .calc-header p {
+            font-size: 1.1rem;
+            color: var(--text-light);
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .form-group label .emoji {
+            margin-right: 6px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper::before {
+            content: '$';
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 16px 20px 16px 36px;
+            font-size: 1.1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-weight: 600;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--gradient-start);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group .helper {
+            font-size: 0.85rem;
+            color: var(--text-lighter);
+            margin-top: 8px;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: white;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .result {
+            display: none;
+            margin-top: 40px;
+            padding: 40px;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            border-radius: var(--radius-lg);
+            text-align: center;
+            color: white;
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .result.show {
+            display: block;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-label {
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .result-amount {
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 15px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-description {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            line-height: 1.6;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .breakdown {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+            text-align: left;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            opacity: 0.95;
+        }
+
+        .breakdown-item:last-child {
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-top: 8px;
+            padding-top: 12px;
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .cta-box {
+            margin-top: 40px;
+            padding: 30px;
+            background: var(--bg-alt);
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+
+        .cta-box h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+
+        .cta-box p {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--gradient-start);
+        }
+
+        @media (max-width: 768px) {
+            .calc-card {
+                padding: 40px 30px;
+            }
+
+            .calc-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .result-amount {
+                font-size: 3.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .calc-card {
+                padding: 30px 20px;
+            }
+
+            .result-amount {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">💰 MoneyPath</a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Blog</a>
+                <a href="calculator.html" class="nav-link">Calculator</a>
+                <a href="https://moneypathapp.com" class="nav-cta">Try MoneyPath AI</a>
+            </div>
+            <button class="nav-toggle">☰</button>
+        </div>
+    </nav>
+
+    <!-- Calculator -->
+    <div class="calc-container">
+        <div class="calc-card">
+            <div class="calc-header">
+                <h1>🧮 Daily Spending Calculator</h1>
+                <p>See exactly how much you can spend each day</p>
+            </div>
+
+            <form id="calculator-form">
+                <div class="form-group">
+                    <label for="income"><span class="emoji">💵</span> Monthly Income</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="income" 
+                            name="income" 
+                            placeholder="5000" 
+                            required 
+                            min="0" 
+                            step="0.01"
+                        >
+                    </div>
+                    <div class="helper">Your total monthly take-home pay</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="rent"><span class="emoji">🏠</span> Rent / Mortgage</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="rent" 
+                            name="rent" 
+                            placeholder="1500" 
+                            required 
+                            min="0" 
+                            step="0.01"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="bills"><span class="emoji">⚡</span> Utilities & Bills</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="bills" 
+                            name="bills" 
+                            placeholder="300" 
+                            required 
+                            min="0" 
+                            step="0.01"
+                        >
+                    </div>
+                    <div class="helper">Electric, water, internet, phone, etc.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="subscriptions"><span class="emoji">📱</span> Subscriptions</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="subscriptions" 
+                            name="subscriptions" 
+                            placeholder="150" 
+                            required 
+                            min="0" 
+                            step="0.01"
+                        >
+                    </div>
+                    <div class="helper">Netflix, Spotify, gym, apps, etc.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="debt"><span class="emoji">💳</span> Debt Payments</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="debt" 
+                            name="debt" 
+                            placeholder="0" 
+                            required 
+                            min="0" 
+                            step="0.01"
+                        >
+                    </div>
+                    <div class="helper">Student loans, car payment, credit cards</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="savings"><span class="emoji">🎯</span> Savings Goal</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="savings" 
+                            name="savings" 
+                            placeholder="500" 
+                            required 
+                            min="0" 
+                            step="0.01"
+                        >
+                    </div>
+                    <div class="helper">How much you want to save each month</div>
+                </div>
+
+                <button type="submit" class="calculate-btn">
+                    Calculate My Daily Limit 🚀
+                </button>
+            </form>
+
+            <div id="result" class="result">
+                <div class="result-label">Your Daily Spending Limit</div>
+                <div class="result-amount" id="daily-amount">$0</div>
+                <div class="result-description" id="result-text"></div>
+                
+                <div class="breakdown">
+                    <div class="breakdown-item">
+                        <span>Monthly Income:</span>
+                        <span id="breakdown-income">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Fixed Costs:</span>
+                        <span id="breakdown-fixed">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Available for Spending:</span>
+                        <span id="breakdown-available">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Per Day (÷ 30):</span>
+                        <span id="breakdown-daily">$0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cta-box">
+                <h3>✨ Want This Calculated Automatically?</h3>
+                <p>The Money Guy tracks your spending and shows your daily limit every morning—no math required.</p>
+                <a href="https://moneypathapp.com" class="cta-button">
+                    Try Free for 30 Days →
+                </a>
+            </div>
+
+            <a href="index.html" class="back-link">← Back to Blog</a>
+        </div>
+    </div>
+
+    <script>
+        // Form submission
+        document.getElementById('calculator-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get values
+            const income = parseFloat(document.getElementById('income').value) || 0;
+            const rent = parseFloat(document.getElementById('rent').value) || 0;
+            const bills = parseFloat(document.getElementById('bills').value) || 0;
+            const subscriptions = parseFloat(document.getElementById('subscriptions').value) || 0;
+            const debt = parseFloat(document.getElementById('debt').value) || 0;
+            const savings = parseFloat(document.getElementById('savings').value) || 0;
+            
+            // Calculate
+            const fixedCosts = rent + bills + subscriptions + debt + savings;
+            const variableSpending = income - fixedCosts;
+            const dailyLimit = variableSpending / 30;
+            
+            // Format numbers
+            const formatCurrency = (num) => {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(num);
+            };
+            
+            // Update result
+            document.getElementById('daily-amount').textContent = formatCurrency(dailyLimit);
+            document.getElementById('breakdown-income').textContent = formatCurrency(income);
+            document.getElementById('breakdown-fixed').textContent = formatCurrency(fixedCosts);
+            document.getElementById('breakdown-available').textContent = formatCurrency(variableSpending);
+            document.getElementById('breakdown-daily').textContent = formatCurrency(dailyLimit);
+            
+            // Result message based on amount
+            let resultText = '';
+            if (dailyLimit < 0) {
+                resultText = '⚠️ Warning: Your fixed costs exceed your income. You need to reduce expenses or increase income.';
+            } else if (dailyLimit < 20) {
+                resultText = 'Your budget is tight. Focus on essentials and look for ways to increase income or reduce fixed costs.';
+            } else if (dailyLimit < 50) {
+                resultText = 'You have a modest daily budget. Plan purchases carefully and track spending daily.';
+            } else if (dailyLimit < 100) {
+                resultText = 'You have good daily flexibility. Stay under this amount and you\'ll hit your savings goals! 🎯';
+            } else if (dailyLimit < 200) {
+                resultText = 'You have significant spending room each day. Make sure to track to avoid lifestyle creep.';
+            } else {
+                resultText = 'You have excellent daily spending capacity. Consider increasing your savings goals! 🚀';
+            }
+            
+            document.getElementById('result-text').textContent = resultText;
+            
+            // Show result
+            const resultBox = document.getElementById('result');
+            resultBox.classList.remove('show');
+            setTimeout(() => {
+                resultBox.classList.add('show');
+                resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        });
+    </script>
+</body>
+</html>
